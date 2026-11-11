@@ -1,11 +1,10 @@
-[build-system]
-requires = ["uv_build>=0.11.24,<0.12.0"]
-build-backend = "uv_build"
-
 [project]
 name = "hlmv-dl"
 version = "0.1.0"
 description = "Download audio guides and commentaries from HELLO! MOVIE"
+readme = "Readme.md"
+license = "MIT"
+license-files = ["License.txt"]
 requires-python = ">=3.11"
 dependencies = [
     "httpx2>=2.0.0",
@@ -13,17 +12,26 @@ dependencies = [
     "rich>=15.0.0",
     "typer>=0.16",
 ]
-readme = "Readme.md"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.407",
+    "ruff>=0.14.6,<1.0.0",
+    "taskipy>=1.14.1",
+]
 
 [project.scripts]
 hlmv-dl = "hlmv_dl.__init__:main"
 
-[dependency-groups]
-dev = [
-    "pyright>=1.1.407,<2.0.0",
-    "ruff>=0.14.6,<1.0.0",
-    "taskipy>=1.14.1,<2.0.0",
-]
+[tool.taskipy.tasks]
+lint = "ruff check . ; pyright"
+format = "ruff format ."
+typecheck = "pyright"
+test = "python -m unittest discover -s tests -v"
+
+[build-system]
+requires = ["uv_build>=0.11.24,<0.12.0"]
+build-backend = "uv_build"
 
 [tool.uv]
 default-groups = ["dev"]
@@ -32,12 +40,6 @@ exclude-newer = "1 week"
 [tool.uv.build-backend]
 module-root = ""
 module-name = "hlmv_dl"
-
-[tool.taskipy.tasks]
-lint = "ruff check . && pyright"
-format = "ruff format ."
-typecheck = "pyright"
-test = "python -m unittest discover -s tests -v"
 
 [tool.ruff]
 line-length = 120
@@ -63,6 +65,7 @@ typeCheckingMode = "strict"
 pythonPlatform = "Darwin"
 include = ["hlmv_dl", "tests"]
 exclude = ["**/node_modules", "**/__pycache__", "**/.*", "**/.venv"]
+# Suppress some of the Pyright/Pylance type check errors
 reportConstantRedefinition = "none"
 reportDeprecated = "warning"
 reportMissingTypeStubs = "none"
